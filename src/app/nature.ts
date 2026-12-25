@@ -5,6 +5,8 @@ import type { EnvState } from '../shared/env.ts';
 import type { Packer } from '../render/bc.ts';
 import type { Renderer } from '../render/renderer.ts';
 import { at } from '../shared/at.ts';
+import { landBase, landNow } from '../shared/rise.ts';
+import { LAND_FINE } from '../shared/sheets.ts';
 import { hire } from '../shared/room.ts';
 import type { Wildlife } from '../sim/wildlife.ts';
 import type { PackedBeast } from '../workers/nature.ts';
@@ -41,7 +43,7 @@ export class Nature {
   constructor(ground: GroundData, seed: number, trees: number) {
     this.trunks = new Trunks(trees); this.parts = {
       beasts: spare('animals', Promise.all([job<PackedBeast[]>('animals'), loadImages(Array.from({ length: COATS }, (_, i) => `/textures/nature/coat_${String(i).padStart(2, '0')}.webp`))]).then(([models, coats]) => { if (coats.some((c) => !c)) throw new Error('a coat is missing, run: bun tools/nature/coats.ts'); return { models, coats: coats as ImageBitmap[] }; })),
-      plants: spare('plants', job<PlantModel[]>('plants')), planted: spare('plants', job<Planted>('planting', { beds: bedsOf(ground), seed })),
+      plants: spare('plants', job<PlantModel[]>('plants')), planted: spare('plants', job<Planted>('planting', { beds: bedsOf(ground), seed, land: LAND_FINE && landBase() !== null ? landNow() : null })),
     };
   }
   /** Before the first picture: adds everything to the layers. */
